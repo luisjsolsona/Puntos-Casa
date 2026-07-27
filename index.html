@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puntos de Casa">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fff8ec">
+<title>Puntos de Casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #fff8ec;
+    --surface: #ffffff;
+    --surface2: #fff2df;
+    --border: #f2e3c8;
+    --text: #362a1c;
+    --muted: #8f8172;
+    --coral: #ff6b6b;
+    --teal: #14b8a6;
+    --purple: #9b5de5;
+    --blue: #3a86ff;
+    --gold: #ffb703;
+    --green: #29b673;
+    --pink: #ff5d8f;
+    --radius: 20px;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{
+    margin:0; padding:0; background:var(--bg); color:var(--text); font-family:'Nunito', sans-serif; font-size:16.5px;
+    overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+    touch-action:manipulation; height:100%;
+  }
+  input, select{ -webkit-user-select:text; user-select:text; }
+  h1,h2,h3{ font-family:'Baloo 2', sans-serif; margin:0; }
+  #app{ max-width:540px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; padding-bottom:92px; }
+
+  /* --- Cabecera --- */
+  header.top{ padding:22px 18px 10px; }
+  .date-big{
+    background:linear-gradient(135deg, var(--purple), var(--blue));
+    border-radius:24px; padding:18px 22px; color:#fff; box-shadow:0 6px 18px rgba(155,93,229,.25);
+    display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+  }
+  .date-big .weekday{ font-family:'Baloo 2'; font-size:24px; font-weight:800; text-transform:capitalize; letter-spacing:-.01em; }
+  .date-big .fulldate{ font-size:16px; opacity:.92; text-transform:capitalize; font-weight:700; }
+  .wake-toggle{
+    margin-left:auto; background:rgba(255,255,255,.18); border:none; color:#fff; font-size:19px;
+    width:38px; height:38px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .wake-toggle.active{ background:rgba(255,255,255,.35); }
+
+  main{ flex:1; padding:0 18px; }
+  section.view{ display:none; animation:fade .25s ease; }
+  section.view.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  /* --- Clasificación (barras) --- */
+  .podium-card{
+    background:var(--surface); border:2px solid var(--border); border-radius:var(--radius);
+    padding:20px 16px 18px; margin:16px 0; box-shadow:0 4px 14px rgba(150,120,60,.06);
+  }
+  .podium-card h2{ font-size:20px; }
+  .podium-sub{ color:var(--muted); font-size:14px; margin-bottom:16px; font-weight:600; }
+  .period-toggle{ display:flex; gap:8px; margin-bottom:18px; }
+  .period-toggle button{
+    flex:1; background:var(--surface2); border:2px solid var(--border); color:var(--muted);
+    padding:10px 0; border-radius:14px; font-size:15px; font-weight:700; cursor:pointer; font-family:'Nunito';
+  }
+  .period-toggle button.active{ background:var(--gold); color:#4a2f00; border-color:var(--gold); }
+
+  .rank-section{ margin-bottom:20px; }
+  .rank-section:last-child{ margin-bottom:0; }
+  .rank-label{ font-size:13.5px; font-weight:800; color:var(--muted); margin-bottom:10px; text-transform:uppercase; letter-spacing:.03em; }
+  .rank-bars{ display:flex; flex-direction:column; gap:10px; }
+  .rank-row{ display:flex; align-items:center; gap:10px; }
+  .rank-row .av{
+    width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:18px; flex-shrink:0; border:2px solid var(--border); background:#fff;
+  }
+  .rank-row .rname{ font-size:13.5px; font-weight:800; width:62px; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rank-row .bar-track{ flex:1; height:16px; background:var(--surface2); border-radius:9px; overflow:hidden; }
+  .rank-row .bar-fill{ height:100%; border-radius:9px; transition:width .3s ease; min-width:4px; }
+  .rank-row .rval{ font-size:13.5px; font-weight:800; width:48px; text-align:right; flex-shrink:0; }
+  .podium-empty{ text-align:center; color:var(--muted); padding:20px 0; font-size:15px; font-weight:600; }
+
+  /* --- Estadísticas por tarea --- */
+  .taskstats-card{ background:var(--surface); border:2px solid var(--border); border-radius:var(--radius); padding:18px 16px; margin-bottom:16px; box-shadow:0 4px 14px rgba(150,120,60,.06); }
+  .taskstats-card h2{ font-size:19px; margin-bottom:4px; }
+  .taskstats-sub{ color:var(--muted); font-size:13.5px; margin-bottom:14px; font-weight:600; }
+  .rank-row .tname-lbl{ font-size:13.5px; font-weight:800; width:84px; flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rank-row .ticon{ font-size:18px; width:26px; flex-shrink:0; text-align:center; }
+
+  .task-top-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:2px dashed var(--border); }
+  .task-top-row:last-child{ border-bottom:none; }
+  .task-top-row .rank-num{ font-size:13px; font-weight:800; color:var(--muted); width:22px; flex-shrink:0; }
+  .task-top-row .ticon{ font-size:22px; width:28px; flex-shrink:0; text-align:center; }
+  .task-top-row .tname2{ flex:1; font-size:14.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .task-top-row .leader-av{
+    width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:16px; border:2px solid var(--border); background:#fff; flex-shrink:0;
+  }
+  .task-top-row .leader-av.none{ opacity:.35; font-size:14px; }
+  .task-top-row .tpts2{ font-size:13.5px; font-weight:800; width:46px; text-align:right; flex-shrink:0; }
+  .task-top-row .tpts2.pos{ color:var(--green); }
+  .task-top-row .tpts2.neg{ color:var(--coral); }
+  .task-top-row .count-badge{ font-size:12px; font-weight:800; color:var(--muted); background:var(--surface2); padding:3px 8px; border-radius:9px; flex-shrink:0; }
+
+  /* --- Actividad --- */
+  .activity-card{ background:var(--surface); border:2px solid var(--border); border-radius:var(--radius); padding:16px 16px 8px; margin-bottom:16px; box-shadow:0 4px 14px rgba(150,120,60,.06); }
+  .activity-card h2{ font-size:19px; margin-bottom:10px; }
+  .activity-row{ display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:2px dashed var(--border); }
+  .activity-row:last-child{ border-bottom:none; }
+  .activity-row .av{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; background:#fff; border:2px solid var(--border); }
+  .activity-row .info{ flex:1; min-width:0; }
+  .activity-row .task-name{ font-size:15px; font-weight:700; }
+  .activity-row .who-when{ font-size:12.5px; color:var(--muted); font-weight:600; }
+  .activity-row .pts{ font-weight:800; font-size:16px; flex-shrink:0; }
+  .activity-row .pts.pos{ color:var(--green); }
+  .activity-row .pts.neg{ color:var(--coral); }
+  .activity-row .undo{ background:var(--surface2); border:none; color:var(--muted); font-size:17px; cursor:pointer; padding:6px 8px; border-radius:10px; }
+  .empty-msg{ text-align:center; color:var(--muted); font-size:14.5px; padding:16px 0; font-weight:600; }
+
+  /* --- Tareas --- */
+  .subtabs{ display:flex; gap:8px; margin:16px 0 14px; }
+  .subtabs button{
+    flex:1; background:var(--surface); border:2px solid var(--border); color:var(--muted); font-weight:700;
+    padding:11px 0; border-radius:14px; font-family:'Nunito'; font-size:15px; cursor:pointer;
+  }
+  .subtabs button.active{ background:var(--blue); color:#fff; border-color:var(--blue); }
+  .tareas-toolbar{ display:flex; justify-content:flex-end; margin-bottom:10px; }
+  .edit-toggle{
+    background:var(--surface2); border:2px solid var(--border); color:var(--text); font-family:'Nunito'; font-weight:700;
+    padding:8px 14px; border-radius:12px; font-size:14px; cursor:pointer; display:flex; align-items:center; gap:6px;
+  }
+  .edit-toggle.active{ background:var(--purple); color:#fff; border-color:var(--purple); }
+
+  .task-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .task-card{
+    background:var(--surface); border:2px solid var(--border); border-radius:18px; padding:16px 14px;
+    cursor:pointer; text-align:left; display:flex; flex-direction:column; gap:8px; position:relative;
+    box-shadow:0 4px 12px rgba(150,120,60,.06);
+  }
+  .task-card:active{ transform:scale(0.96); }
+  .task-card.done{ opacity:.5; }
+  .task-card .icon{ font-size:32px; }
+  .task-card .tname{ font-size:15.5px; font-weight:800; line-height:1.25; }
+  .task-card .tpts{ font-size:14px; font-weight:800; }
+  .task-card .tpts.pos{ color:var(--green); }
+  .task-card .tpts.neg{ color:var(--coral); }
+  .task-card .freq-badge{
+    font-size:11.5px; font-weight:800; color:var(--purple); background:#f1e6ff;
+    padding:4px 9px; border-radius:9px; display:inline-block; width:fit-content;
+  }
+  .task-card .freq-badge.done{ background:#d9f5e6; color:var(--green); }
+  .add-task-card{
+    border:2.5px dashed var(--border); background:transparent; display:flex; align-items:center; justify-content:center;
+    color:var(--muted); font-size:15px; font-weight:800; min-height:90px; cursor:pointer;
+  }
+
+  /* --- Gestor --- */
+  .member-row{
+    display:flex; align-items:center; gap:14px; background:var(--surface); border:2px solid var(--border);
+    border-radius:18px; padding:14px 16px; margin-bottom:12px; cursor:pointer; box-shadow:0 4px 12px rgba(150,120,60,.06);
+  }
+  .member-row .av{ width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; border:2px solid var(--border); }
+  .member-row .mname{ font-weight:800; font-size:16.5px; }
+  .member-row .mtype{ font-size:13px; color:var(--muted); font-weight:600; }
+  .member-row .mpts{ margin-left:auto; text-align:right; }
+  .member-row .mpts .n{ font-weight:800; color:var(--gold); font-size:18px; }
+  .member-row .mpts .l{ font-size:11.5px; color:var(--muted); font-weight:600; }
+  .member-row .del{ background:none; border:none; color:var(--coral); font-size:19px; cursor:pointer; padding:6px 4px; }
+
+  .section-label{ font-size:16px; font-weight:800; margin:22px 0 12px; color:var(--text); }
+  .btn{
+    background:var(--surface2); border:2px solid var(--border); color:var(--text); font-family:'Nunito';
+    padding:13px 14px; border-radius:14px; font-weight:700; font-size:15px; cursor:pointer; width:100%;
+  }
+  .btn.primary{ background:var(--blue); color:#fff; border-color:var(--blue); }
+  .btn.gold{ background:var(--gold); color:#4a2f00; border-color:var(--gold); }
+  .btn.ghost{ background:transparent; border:2px dashed var(--border); color:var(--muted); }
+  .btn.danger{ background:transparent; border:2px solid var(--coral); color:var(--coral); }
+
+  /* --- Nav inferior --- */
+  nav.bottom{
+    position:fixed; bottom:0; left:0; right:0; background:var(--surface); border-top:2px solid var(--border);
+    display:flex; justify-content:center; padding:8px 0 max(8px, env(safe-area-inset-bottom)); z-index:10;
+    box-shadow:0 -4px 14px rgba(150,120,60,.07);
+  }
+  nav.bottom .inner{ max-width:540px; width:100%; display:flex; }
+  nav.bottom button{
+    flex:1; background:none; border:none; color:var(--muted); font-family:'Nunito'; font-size:12px; font-weight:700;
+    display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 0; cursor:pointer;
+  }
+  nav.bottom button .ic{ font-size:24px; }
+  nav.bottom button.active{ color:var(--purple); }
+
+  /* --- Modal --- */
+  .modal-bg{ position:fixed; inset:0; background:rgba(54,42,28,.45); display:none; align-items:flex-end; justify-content:center; z-index:50; }
+  .modal-bg.show{ display:flex; }
+  .modal{
+    background:var(--surface); width:100%; max-width:540px; border-radius:24px 24px 0 0; padding:22px 20px 28px;
+    max-height:85vh; overflow-y:auto; animation:slideup .22s ease;
+  }
+  @keyframes slideup{ from{ transform:translateY(30px); opacity:0;} to{ transform:translateY(0); opacity:1;} }
+  .modal h3{ font-size:20px; margin-bottom:16px; }
+  .modal label{ font-size:13.5px; color:var(--muted); display:block; margin:14px 0 6px; font-weight:700; }
+  .modal input, .modal select{
+    width:100%; background:var(--surface2); border:2px solid var(--border); color:var(--text);
+    padding:13px 14px; border-radius:12px; font-family:'Nunito'; font-size:16px; font-weight:600;
+  }
+  .row2{ display:flex; gap:10px; }
+  .row2 > div{ flex:1; }
+  .emoji-pick{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .emoji-pick button{
+    width:46px; height:46px; border-radius:12px; border:2px solid var(--border); background:var(--surface2);
+    font-size:22px; cursor:pointer;
+  }
+  .emoji-pick button.sel{ border-color:var(--purple); background:#f1e6ff; }
+  .color-pick{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .color-pick button{ width:38px; height:38px; border-radius:50%; border:3px solid transparent; cursor:pointer; }
+  .color-pick button.sel{ border-color:var(--text); }
+  .check-row{ display:flex; align-items:center; gap:10px; margin-top:14px; }
+  .check-row input{ width:22px; height:22px; accent-color:var(--purple); }
+  .check-row label{ margin:0; font-size:15px; color:var(--text); font-weight:700; }
+  .modal-actions{ display:flex; gap:10px; margin-top:20px; }
+  .member-picker{ display:flex; flex-wrap:wrap; gap:12px; margin-top:8px; }
+  .member-picker .mp{
+    display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 10px; border-radius:14px;
+    border:2px solid var(--border); background:var(--surface2); cursor:pointer; width:82px;
+  }
+  .member-picker .mp .av{ width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; border:2px solid var(--border); background:#fff; }
+  .member-picker .mp span{ font-size:13px; font-weight:700; text-align:center; }
+  .toast{
+    position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:var(--text); color:#fff; border:none;
+    padding:12px 20px; border-radius:30px; font-size:14.5px; font-weight:700; z-index:60; opacity:0; pointer-events:none; transition:opacity .25s;
+  }
+  .toast.show{ opacity:1; }
+  .save-indicator{ font-size:12px; color:var(--muted); text-align:right; margin-top:6px; font-weight:600; }
+  ::-webkit-scrollbar{ display:none; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="top" id="viewHeader">
+    <div class="date-big">
+      <div class="weekday" id="weekdayLabel">Lunes</div>
+      <div class="fulldate" id="fulldateLabel">1 de enero</div>
+      <button class="wake-toggle" id="wakeToggle" title="Mantener pantalla encendida">🌙</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- INICIO -->
+    <section class="view active" id="view-inicio">
+      <div class="podium-card">
+        <h2>🏆 Clasificación</h2>
+        <div class="podium-sub">¿Quién va ganando?</div>
+
+        <div class="rank-section">
+          <div class="rank-label">📅 Hoy</div>
+          <div class="rank-bars" id="rankDay"></div>
+        </div>
+        <div class="rank-section">
+          <div class="rank-label">📆 Esta semana</div>
+          <div class="rank-bars" id="rankWeek"></div>
+        </div>
+        <div class="rank-section">
+          <div class="rank-label">🗓️ Este mes</div>
+          <div class="rank-bars" id="rankMonth"></div>
+        </div>
+      </div>
+
+      <div class="taskstats-card">
+        <h2>📊 Tareas top</h2>
+        <div class="taskstats-sub">Las 10 más asignadas, con quién lidera cada una</div>
+        <div id="taskStats"></div>
+      </div>
+
+      <div class="activity-card">
+        <h2>📋 Actividad reciente</h2>
+        <div id="activityList"></div>
+      </div>
+    </section>
+
+    <!-- TAREAS -->
+    <section class="view" id="view-tareas">
+      <div class="tareas-toolbar">
+        <button class="edit-toggle" id="editToggle"><span>✏️</span> Editar</button>
+      </div>
+      <div class="subtabs">
+        <button data-tab="positive" class="active">🟢 Ganar puntos</button>
+        <button data-tab="negative">🔴 Penalizaciones</button>
+      </div>
+      <div class="task-grid" id="taskGrid"></div>
+    </section>
+
+    <!-- GESTOR -->
+    <section class="view" id="view-gestor">
+      <div class="section-label">👨‍👩‍👧 Miembros de la familia</div>
+      <div id="memberList"></div>
+      <button class="btn ghost" id="btnAddMember">➕ Añadir persona</button>
+
+      <div class="section-label">📜 Historial y puntos</div>
+      <button class="btn gold" id="btnOpenHistory">🔒 Ver historial completo</button>
+
+      <div class="section-label">💾 Copia de seguridad</div>
+      <button class="btn" id="btnExport">⬇️ Exportar datos (.json)</button>
+      <button class="btn" id="btnImport" style="margin-top:10px;">⬆️ Importar datos (.json)</button>
+      <input type="file" id="fileImport" accept="application/json" style="display:none;">
+
+      <div class="section-label">⚠️ Zona de riesgo</div>
+      <button class="btn danger" id="btnReset">Borrar todo y reiniciar</button>
+      <div class="save-indicator" id="saveIndicator">Todo guardado ✓</div>
+    </section>
+
+  </main>
+
+  <nav class="bottom">
+    <div class="inner">
+      <button data-view="inicio" class="active"><span class="ic">🏠</span>Inicio</button>
+      <button data-view="tareas"><span class="ic">✅</span>Tareas</button>
+      <button data-view="gestor"><span class="ic">⚙️</span>Gestor</button>
+    </div>
+  </nav>
+</div>
+
+<!-- Modal: elegir persona para asignar tarea -->
+<div class="modal-bg" id="modalAssign">
+  <div class="modal">
+    <h3 id="assignTitle">¿Quién lo ha hecho?</h3>
+    <div class="member-picker" id="assignPicker"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('modalAssign')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: nueva/editar tarea -->
+<div class="modal-bg" id="modalTask">
+  <div class="modal">
+    <h3 id="taskModalTitle">Nueva tarea</h3>
+    <label>Nombre</label>
+    <input type="text" id="taskName" placeholder="Ej: Hacer la cama">
+    <div class="row2">
+      <div>
+        <label>Puntos</label>
+        <input type="number" id="taskPoints" value="10" min="1">
+      </div>
+      <div>
+        <label>Tipo</label>
+        <select id="taskType">
+          <option value="positive">Ganar puntos</option>
+          <option value="negative">Penalización</option>
+        </select>
+      </div>
+    </div>
+    <label>Icono</label>
+    <div class="emoji-pick" id="taskEmojiPick"></div>
+    <label>¿Cuántas veces al día?</label>
+    <div class="period-toggle" id="taskDailyToggle">
+      <button type="button" data-daily="true">🔒 Solo 1 vez al día</button>
+      <button type="button" data-daily="false">🔁 Varias veces al día</button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn danger" id="deleteTaskBtn" style="display:none;">Eliminar</button>
+      <button class="btn ghost" onclick="closeModal('modalTask')">Cancelar</button>
+      <button class="btn primary" id="saveTask">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: nuevo/editar miembro -->
+<div class="modal-bg" id="modalMember">
+  <div class="modal">
+    <h3 id="memberModalTitle">Añadir persona</h3>
+    <label>Nombre</label>
+    <input type="text" id="memberName" placeholder="Ej: Luna">
+    <label>Tipo</label>
+    <select id="memberType">
+      <option value="adulto">Adulto</option>
+      <option value="nino">Niño/a</option>
+    </select>
+    <label>Avatar</label>
+    <div class="emoji-pick" id="memberEmojiPick"></div>
+    <label>Color</label>
+    <div class="color-pick" id="memberColorPick"></div>
+    <div class="modal-actions">
+      <button class="btn danger" id="deleteMemberBtn" style="display:none;">Eliminar</button>
+      <button class="btn ghost" onclick="closeModal('modalMember')">Cancelar</button>
+      <button class="btn primary" id="saveMember">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: contraseña para acceder al historial -->
+<div class="modal-bg" id="modalAuth">
+  <div class="modal">
+    <h3>🔒 Acceso protegido</h3>
+    <label>Introduce la contraseña</label>
+    <input type="password" id="authPassword" placeholder="••••" inputmode="numeric">
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('modalAuth')">Cancelar</button>
+      <button class="btn primary" id="authSubmit">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: historial completo (con borrado) -->
+<div class="modal-bg" id="modalHistory">
+  <div class="modal">
+    <h3>📜 Historial completo</h3>
+    <div id="historyTotals"></div>
+    <div class="section-label" style="margin-top:18px;">Todas las entradas</div>
+    <div id="historyList"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('modalHistory')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= ESTADO Y PERSISTENCIA ================= */
+const STORAGE_KEY = 'puntosCasa_v2';
+
+const DEFAULT_STATE = {
+  members: [
+    { id:'m1', name:'Mamá', type:'adulto', avatar:'👩', color:'#9b5de5' },
+    { id:'m2', name:'Papá', type:'adulto', avatar:'👨', color:'#3a86ff' },
+    { id:'m3', name:'Nico', type:'nino', avatar:'🧒', color:'#29b673' }
+  ],
+  tasks: [
+    { id:'t1', name:'Hacer la cama', points:10, type:'positive', icon:'🛏️', daily:true },
+    { id:'t2', name:'Poner la mesa', points:15, type:'positive', icon:'🍽️', daily:true },
+    { id:'t3', name:'Pasear al perro', points:20, type:'positive', icon:'🐕', daily:true },
+    { id:'t4', name:'Leer 20 minutos', points:20, type:'positive', icon:'📖', daily:true },
+    { id:'t5', name:'Recoger juguetes', points:10, type:'positive', icon:'🧸', daily:true },
+    { id:'t6', name:'Ayudar a cocinar', points:20, type:'positive', icon:'🥑', daily:false },
+    { id:'t7', name:'Deberes hechos', points:25, type:'positive', icon:'📚', daily:true },
+    { id:'t10', name:'Ducharse solo/a', points:10, type:'positive', icon:'🚿', daily:true },
+    { id:'t11', name:'Vestirse solo/a', points:10, type:'positive', icon:'🧥', daily:true },
+    { id:'t12', name:'Cepillarse los dientes', points:10, type:'positive', icon:'🪥', daily:false },
+    { id:'t13', name:'Sacar la basura', points:15, type:'positive', icon:'🗑️', daily:true },
+    { id:'t14', name:'Doblar la ropa', points:15, type:'positive', icon:'👕', daily:true },
+    { id:'t15', name:'Regar las plantas', points:10, type:'positive', icon:'🌱', daily:true },
+    { id:'t16', name:'Ordenar la mochila', points:10, type:'positive', icon:'🎒', daily:true },
+    { id:'t17', name:'Practicar instrumento', points:25, type:'positive', icon:'🎻', daily:true },
+    { id:'t18', name:'Ayudar con la compra', points:15, type:'positive', icon:'🛒', daily:false },
+    { id:'t19', name:'Cargar el lavavajillas', points:15, type:'positive', icon:'🧼', daily:true },
+    { id:'t20', name:'Tender la ropa', points:15, type:'positive', icon:'🧺', daily:false },
+    { id:'t21', name:'Ayudar a su hermano/a', points:25, type:'positive', icon:'❤️', daily:false },
+    { id:'t22', name:'Apagar luces al salir', points:10, type:'positive', icon:'💡', daily:false },
+    { id:'t23', name:'Pasar la aspiradora', points:20, type:'positive', icon:'🧹', daily:true },
+    { id:'t24', name:'Limpiar el baño', points:20, type:'positive', icon:'🚽', daily:false },
+    { id:'t8', name:'Pelearse', points:25, type:'negative', icon:'💢', daily:false },
+    { id:'t9', name:'No recoger', points:10, type:'negative', icon:'🧦', daily:false },
+    { id:'t25', name:'Contestar mal', points:20, type:'negative', icon:'🗯️', daily:false },
+    { id:'t26', name:'No hacer los deberes', points:25, type:'negative', icon:'🚫', daily:false },
+    { id:'t27', name:'Dejar la luz encendida', points:10, type:'negative', icon:'💡', daily:false },
+    { id:'t28', name:'Usar el móvil de más', points:15, type:'negative', icon:'📱', daily:false },
+    { id:'t29', name:'Llegar tarde', points:15, type:'negative', icon:'⏰', daily:false },
+    { id:'t30', name:'Mentir', points:20, type:'negative', icon:'🤥', daily:false }
+  ],
+  log: []
+};
+
+let state = loadState();
+let currentTaskTab = 'positive';
+let editMode = false;
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+    const oldRaw = localStorage.getItem('puntosCasa_v1');
+    if(oldRaw){
+      const old = JSON.parse(oldRaw);
+      old.tasks = old.tasks.map(t => ({ ...t, daily: t.type==='positive' }));
+      return old;
+    }
+  }catch(e){ console.error('Error leyendo storage', e); }
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+
+let saveTimeout;
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const ind = document.getElementById('saveIndicator');
+    if(ind){
+      ind.textContent = 'Guardando...';
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(()=>{ ind.textContent = 'Todo guardado ✓'; }, 350);
+    }
+  }catch(e){
+    console.error('Error guardando', e);
+    showToast('No se pudo guardar (memoria llena)');
+  }
+}
+
+function uid(){ return 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+/* ================= UTILIDADES DE FECHA ================= */
+function startOfDay(d){ const date = new Date(d); date.setHours(0,0,0,0); return date; }
+function startOfWeek(d){
+  const date = new Date(d);
+  const day = (date.getDay() + 6) % 7; // lunes=0
+  date.setHours(0,0,0,0);
+  date.setDate(date.getDate() - day);
+  return date;
+}
+function startOfMonth(d){
+  const date = new Date(d);
+  date.setHours(0,0,0,0);
+  date.setDate(1);
+  return date;
+}
+
+function pointsForMember(memberId, period){
+  const now = new Date();
+  let from;
+  if(period==='day') from = startOfDay(now);
+  else if(period==='week') from = startOfWeek(now);
+  else if(period==='month') from = startOfMonth(now);
+  else from = new Date(0);
+  return state.log
+    .filter(e => e.memberId===memberId && new Date(e.ts) >= from)
+    .reduce((sum,e)=> sum + e.points, 0);
+}
+
+function hasDoneToday(taskId, memberId){
+  const from = startOfDay(new Date());
+  return state.log.some(e => e.taskId===taskId && e.memberId===memberId && new Date(e.ts) >= from);
+}
+
+function fmtWhen(ts){
+  const d = new Date(ts);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const hh = d.getHours().toString().padStart(2,'0');
+  const mm = d.getMinutes().toString().padStart(2,'0');
+  if(sameDay) return `hoy ${hh}:${mm}`;
+  const y = new Date(now); y.setDate(now.getDate()-1);
+  if(d.toDateString() === y.toDateString()) return `ayer ${hh}:${mm}`;
+  return d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'}) + ` ${hh}:${mm}`;
+}
+
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ================= RENDER: INICIO ================= */
+function renderRankBars(period, containerId){
+  const el = document.getElementById(containerId);
+  if(state.members.length === 0){
+    el.innerHTML = '<div class="podium-empty">Añade personas en Gestor 👨‍👩‍👧</div>';
+    return;
+  }
+  const scores = state.members.map(m => ({ m, pts: pointsForMember(m.id, period) }))
+    .sort((a,b)=> b.pts - a.pts);
+  const maxAbs = Math.max(1, ...scores.map(s => Math.abs(s.pts)));
+  el.innerHTML = scores.map(({m, pts})=>{
+    const width = Math.max(4, Math.round(Math.abs(pts) / maxAbs * 100));
+    const barColor = pts < 0 ? 'var(--coral)' : m.color;
+    return `<div class="rank-row">
+      <div class="av" style="background:${m.color}26">${m.avatar}</div>
+      <div class="rname">${escapeHtml(m.name)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${width}%; background:${barColor}"></div></div>
+      <div class="rval">${pts}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderTaskStats(){
+  const el = document.getElementById('taskStats');
+  const counts = {};
+  state.log.forEach(e=>{ counts[e.taskId] = (counts[e.taskId] || 0) + 1; });
+  const topTasks = [...state.tasks]
+    .map(task => ({ task, count: counts[task.id] || 0 }))
+    .sort((a,b)=> b.count - a.count || b.task.points - a.task.points)
+    .slice(0, 10);
+  if(topTasks.length === 0){
+    el.innerHTML = '<div class="podium-empty">No hay tareas todavía</div>';
+    return;
+  }
+  el.innerHTML = topTasks.map(({task, count}, idx)=>{
+    const totalsByMember = {};
+    state.log.filter(e => e.taskId === task.id).forEach(e=>{
+      totalsByMember[e.memberId] = (totalsByMember[e.memberId] || 0) + e.points;
+    });
+    let leaderId = null, leaderPts = -Infinity;
+    Object.entries(totalsByMember).forEach(([mid, pts])=>{
+      if(pts > leaderPts){ leaderPts = pts; leaderId = mid; }
+    });
+    const leader = leaderId ? state.members.find(m=>m.id===leaderId) : null;
+    const cls = task.type==='positive' ? 'pos' : 'neg';
+    const sign = task.type==='positive' ? '+' : '-';
+    return `<div class="task-top-row">
+      <div class="rank-num">${idx+1}º</div>
+      <div class="ticon">${task.icon}</div>
+      <div class="tname2">${escapeHtml(task.name)}</div>
+      <div class="count-badge">×${count}</div>
+      ${leader
+        ? `<div class="leader-av" style="background:${leader.color}26" title="${escapeHtml(leader.name)} lidera esta tarea">${leader.avatar}</div>`
+        : `<div class="leader-av none">➖</div>`}
+      <div class="tpts2 ${cls}">${sign}${task.points}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderInicio(){
+  renderRankBars('day', 'rankDay');
+  renderRankBars('week', 'rankWeek');
+  renderRankBars('month', 'rankMonth');
+  renderTaskStats();
+
+  const list = document.getElementById('activityList');
+  const recent = [...state.log].sort((a,b)=> b.ts - a.ts).slice(0,12);
+  if(recent.length===0){
+    list.innerHTML = '<div class="empty-msg">Aún no hay actividad. Ve a la pestaña Tareas 👉</div>';
+  } else {
+    list.innerHTML = recent.map(e=>{
+      const m = state.members.find(x=>x.id===e.memberId);
+      if(!m) return '';
+      const posneg = e.points>=0 ? 'pos':'neg';
+      const sign = e.points>=0 ? '+':'';
+      return `<div class="activity-row">
+        <div class="av" style="background:${m.color}26">${m.avatar}</div>
+        <div class="info">
+          <div class="task-name">${e.icon||''} ${escapeHtml(e.taskName)}</div>
+          <div class="who-when">${escapeHtml(m.name)} · ${fmtWhen(e.ts)}</div>
+        </div>
+        <div class="pts ${posneg}">${sign}${e.points}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function confirmUndo(entryId){
+  if(!confirm('¿Eliminar esta entrada de puntos?')) return;
+  undoEntry(entryId);
+}
+
+function undoEntry(entryId){
+  state.log = state.log.filter(e=> e.id !== entryId);
+  saveState();
+  renderAll();
+  if(document.getElementById('modalHistory').classList.contains('show')) renderHistory();
+  showToast('Entrada eliminada');
+}
+
+/* ================= HISTORIAL (protegido por contraseña) ================= */
+const HISTORY_PASSWORD = '1234'; // Cámbiala aquí por la que prefieras
+
+function renderHistory(){
+  const totalsEl = document.getElementById('historyTotals');
+  if(state.members.length === 0){
+    totalsEl.innerHTML = '<div class="empty-msg">No hay miembros todavía</div>';
+  } else {
+    totalsEl.innerHTML = state.members.map(m=>{
+      const total = pointsForMember(m.id, 'all');
+      return `<div class="member-row" style="cursor:default;">
+        <div class="av" style="background:${m.color}26">${m.avatar}</div>
+        <div>
+          <div class="mname">${escapeHtml(m.name)}</div>
+          <div class="mtype">${m.type==='adulto'?'Adulto':'Niño/a'}</div>
+        </div>
+        <div class="mpts">
+          <div class="n">${total}</div>
+          <div class="l">pts históricos</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  const listEl = document.getElementById('historyList');
+  const all = [...state.log].sort((a,b)=> b.ts - a.ts);
+  if(all.length === 0){
+    listEl.innerHTML = '<div class="empty-msg">Todavía no hay entradas registradas</div>';
+    return;
+  }
+  listEl.innerHTML = all.map(e=>{
+    const m = state.members.find(x=>x.id===e.memberId);
+    if(!m) return '';
+    const posneg = e.points>=0 ? 'pos':'neg';
+    const sign = e.points>=0 ? '+':'';
+    return `<div class="activity-row">
+      <div class="av" style="background:${m.color}26">${m.avatar}</div>
+      <div class="info">
+        <div class="task-name">${e.icon||''} ${escapeHtml(e.taskName)}</div>
+        <div class="who-when">${escapeHtml(m.name)} · ${fmtWhen(e.ts)}</div>
+      </div>
+      <div class="pts ${posneg}">${sign}${e.points}</div>
+      <button class="undo" title="Eliminar" onclick="confirmUndo('${e.id}')">🗑️</button>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('btnOpenHistory').addEventListener('click', ()=>{
+  document.getElementById('authPassword').value = '';
+  openModal('modalAuth');
+  setTimeout(()=> document.getElementById('authPassword').focus(), 150);
+});
+
+function tryAuthSubmit(){
+  const val = document.getElementById('authPassword').value;
+  if(val === HISTORY_PASSWORD){
+    closeModal('modalAuth');
+    renderHistory();
+    openModal('modalHistory');
+  } else {
+    showToast('Contraseña incorrecta');
+  }
+}
+document.getElementById('authSubmit').addEventListener('click', tryAuthSubmit);
+document.getElementById('authPassword').addEventListener('keydown', (ev)=>{
+  if(ev.key === 'Enter') tryAuthSubmit();
+});
+
+/* ================= RENDER: TAREAS ================= */
+function renderTareas(){
+  const grid = document.getElementById('taskGrid');
+  const tasks = state.tasks.filter(t=> t.type===currentTaskTab);
+  grid.innerHTML = tasks.map(t=>{
+    const cls = t.type==='positive' ? 'pos' : 'neg';
+    const sign = t.type==='positive' ? '+' : '-';
+    const eligibles = state.members.filter(m => !t.daily || !hasDoneToday(t.id, m.id));
+    const allDone = t.daily && state.members.length>0 && eligibles.length===0;
+    const clickAction = editMode ? `openEditTask('${t.id}')` : (allDone ? `showToast('Ya completada hoy por todos 🎉')` : `openAssign('${t.id}')`);
+    const freqLabel = allDone ? '✅ Hecha hoy' : (t.daily ? '🔒 1 vez al día' : '🔁 Varias veces');
+    return `<button class="task-card ${allDone ? 'done':''}" onclick="${clickAction}">
+      <div class="icon">${t.icon}</div>
+      <div class="tname">${escapeHtml(t.name)}</div>
+      <div class="tpts ${cls}">${sign}${t.points} pts</div>
+      <div class="freq-badge ${allDone ? 'done':''}">${freqLabel}</div>
+    </button>`;
+  }).join('') + `<button class="task-card add-task-card" onclick="openNewTask()">➕ Nueva tarea</button>`;
+}
+
+/* ================= RENDER: GESTOR ================= */
+function renderGestor(){
+  const list = document.getElementById('memberList');
+  if(state.members.length===0){
+    list.innerHTML = '<div class="empty-msg">No hay miembros todavía</div>';
+    return;
+  }
+  list.innerHTML = state.members.map(m=>{
+    const total = pointsForMember(m.id, 'month');
+    return `<div class="member-row" onclick="openEditMember('${m.id}')">
+      <div class="av" style="background:${m.color}26">${m.avatar}</div>
+      <div>
+        <div class="mname">${escapeHtml(m.name)}</div>
+        <div class="mtype">${m.type==='adulto'?'Adulto':'Niño/a'}</div>
+      </div>
+      <div class="mpts">
+        <div class="n">${total}</div>
+        <div class="l">pts este mes</div>
+      </div>
+      <button class="del" onclick="event.stopPropagation(); deleteMember('${m.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteMember(id){
+  if(!confirm('¿Eliminar a esta persona? Se perderá su historial.')) return;
+  state.members = state.members.filter(m=> m.id !== id);
+  state.log = state.log.filter(e=> e.memberId !== id);
+  saveState();
+  renderAll();
+  closeModal('modalMember');
+}
+
+function renderAll(){
+  renderInicio();
+  renderTareas();
+  renderGestor();
+}
+
+/* ================= MODALES ================= */
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+let pendingTaskId = null;
+function openAssign(taskId){
+  pendingTaskId = taskId;
+  const task = state.tasks.find(t=>t.id===taskId);
+  document.getElementById('assignTitle').textContent = `¿Quién ha hecho "${task.name}"?`;
+  const eligibles = state.members.filter(m => !task.daily || !hasDoneToday(task.id, m.id));
+  const picker = document.getElementById('assignPicker');
+  if(eligibles.length===0){
+    picker.innerHTML = '<div class="empty-msg">Añade primero a alguien en Gestor</div>';
+  } else {
+    picker.innerHTML = eligibles.map(m=>`
+      <div class="mp" onclick="assignTo('${m.id}')">
+        <div class="av" style="background:${m.color}26">${m.avatar}</div>
+        <span>${escapeHtml(m.name)}</span>
+      </div>`).join('');
+  }
+  openModal('modalAssign');
+}
+
+function assignTo(memberId){
+  const task = state.tasks.find(t=>t.id===pendingTaskId);
+  if(!task) return;
+  const pts = task.type==='positive' ? Math.abs(task.points) : -Math.abs(task.points);
+  state.log.push({ id: uid(), taskId: task.id, taskName: task.name, icon: task.icon, memberId, points: pts, ts: Date.now() });
+  saveState();
+  closeModal('modalAssign');
+  renderAll();
+  const m = state.members.find(x=>x.id===memberId);
+  showToast(`${m.avatar} ${m.name}: ${pts>=0?'+':''}${pts} pts`);
+}
+
+const TASK_EMOJIS = ['🛏️','🍽️','🐕','📖','🧸','🥑','📚','🧹','🪥','🛒','🎻','🧦','💢','🗑️','🧺','🌱','🧽','🚿','⏰','🎮','🧥','🎒','💡','📱','🤥','🗯️','🚫','❤️','🧼','⚽','🎨','📝','🍼','🧻','🌻','👕','🧴','🪞','🛁','🚲','🚽','🧊','🍳','🧯','📵'];
+const MEMBER_EMOJIS = ['👩','👨','🧒','👧','👦','👵','👴','🧑','👶','🐱'];
+const MEMBER_COLORS = ['#9b5de5','#3a86ff','#29b673','#ffb703','#ff6b6b','#14b8a6','#ff5d8f','#f4a261'];
+let selectedTaskEmoji = TASK_EMOJIS[0];
+let selectedMemberEmoji = MEMBER_EMOJIS[0];
+let selectedMemberColor = MEMBER_COLORS[0];
+let editingTaskId = null;
+let editingMemberId = null;
+let selectedTaskDaily = true;
+
+function setTaskDailyToggle(isDaily){
+  selectedTaskDaily = isDaily;
+  document.querySelectorAll('#taskDailyToggle button').forEach(b=>{
+    b.classList.toggle('active', (b.dataset.daily === 'true') === isDaily);
+  });
+}
+document.querySelectorAll('#taskDailyToggle button').forEach(btn=>{
+  btn.addEventListener('click', ()=> setTaskDailyToggle(btn.dataset.daily === 'true'));
+});
+
+function buildEmojiPicker(containerId, emojis, selected, onPick){
+  const el = document.getElementById(containerId);
+  el.innerHTML = emojis.map(em=>`<button type="button" class="${em===selected?'sel':''}" data-em="${em}">${em}</button>`).join('');
+  el.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      el.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));
+      btn.classList.add('sel');
+      onPick(btn.dataset.em);
+    });
+  });
+}
+
+function buildColorPicker(selected, onPick){
+  const el = document.getElementById('memberColorPick');
+  el.innerHTML = MEMBER_COLORS.map(c=>`<button type="button" class="${c===selected?'sel':''}" data-c="${c}" style="background:${c}"></button>`).join('');
+  el.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      el.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));
+      btn.classList.add('sel');
+      onPick(btn.dataset.c);
+    });
+  });
+}
+
+function openNewTask(){
+  editingTaskId = null;
+  document.getElementById('taskModalTitle').textContent = 'Nueva tarea';
+  document.getElementById('taskName').value = '';
+  document.getElementById('taskPoints').value = 10;
+  document.getElementById('taskType').value = currentTaskTab;
+  setTaskDailyToggle(currentTaskTab==='positive');
+  document.getElementById('deleteTaskBtn').style.display = 'none';
+  selectedTaskEmoji = TASK_EMOJIS[0];
+  buildEmojiPicker('taskEmojiPick', TASK_EMOJIS, selectedTaskEmoji, em=> selectedTaskEmoji=em);
+  openModal('modalTask');
+}
+
+function openEditTask(taskId){
+  const task = state.tasks.find(t=>t.id===taskId);
+  if(!task) return;
+  editingTaskId = taskId;
+  document.getElementById('taskModalTitle').textContent = 'Editar tarea';
+  document.getElementById('taskName').value = task.name;
+  document.getElementById('taskPoints').value = task.points;
+  document.getElementById('taskType').value = task.type;
+  setTaskDailyToggle(!!task.daily);
+  document.getElementById('deleteTaskBtn').style.display = 'block';
+  selectedTaskEmoji = task.icon;
+  buildEmojiPicker('taskEmojiPick', TASK_EMOJIS, selectedTaskEmoji, em=> selectedTaskEmoji=em);
+  openModal('modalTask');
+}
+
+document.getElementById('deleteTaskBtn').addEventListener('click', ()=>{
+  if(!editingTaskId) return;
+  if(!confirm('¿Eliminar esta tarea?')) return;
+  state.tasks = state.tasks.filter(t=> t.id !== editingTaskId);
+  saveState();
+  closeModal('modalTask');
+  renderTareas();
+  showToast('Tarea eliminada');
+});
+
+document.getElementById('saveTask').addEventListener('click', ()=>{
+  const name = document.getElementById('taskName').value.trim();
+  const points = parseInt(document.getElementById('taskPoints').value, 10);
+  const type = document.getElementById('taskType').value;
+  const daily = selectedTaskDaily;
+  if(!name || !points || points<=0){ showToast('Completa nombre y puntos'); return; }
+  if(editingTaskId){
+    const task = state.tasks.find(t=>t.id===editingTaskId);
+    Object.assign(task, { name, points, type, icon: selectedTaskEmoji, daily });
+    showToast('Tarea actualizada');
+  } else {
+    state.tasks.push({ id: uid(), name, points, type, icon: selectedTaskEmoji, daily });
+    showToast('Tarea añadida');
+  }
+  saveState();
+  closeModal('modalTask');
+  currentTaskTab = type;
+  document.querySelectorAll('.subtabs button').forEach(b=> b.classList.toggle('active', b.dataset.tab===type));
+  renderTareas();
+});
+
+document.getElementById('editToggle').addEventListener('click', function(){
+  editMode = !editMode;
+  this.classList.toggle('active', editMode);
+  this.innerHTML = editMode ? '<span>✔️</span> Listo' : '<span>✏️</span> Editar';
+  renderTareas();
+});
+
+document.getElementById('btnAddMember').addEventListener('click', ()=>{
+  editingMemberId = null;
+  document.getElementById('memberModalTitle').textContent = 'Añadir persona';
+  document.getElementById('memberName').value = '';
+  document.getElementById('memberType').value = 'adulto';
+  document.getElementById('deleteMemberBtn').style.display = 'none';
+  selectedMemberEmoji = MEMBER_EMOJIS[0];
+  selectedMemberColor = MEMBER_COLORS[state.members.length % MEMBER_COLORS.length];
+  buildEmojiPicker('memberEmojiPick', MEMBER_EMOJIS, selectedMemberEmoji, em=> selectedMemberEmoji=em);
+  buildColorPicker(selectedMemberColor, c=> selectedMemberColor=c);
+  openModal('modalMember');
+});
+
+function openEditMember(memberId){
+  const m = state.members.find(x=>x.id===memberId);
+  if(!m) return;
+  editingMemberId = memberId;
+  document.getElementById('memberModalTitle').textContent = 'Editar persona';
+  document.getElementById('memberName').value = m.name;
+  document.getElementById('memberType').value = m.type;
+  document.getElementById('deleteMemberBtn').style.display = 'block';
+  selectedMemberEmoji = m.avatar;
+  selectedMemberColor = m.color;
+  buildEmojiPicker('memberEmojiPick', MEMBER_EMOJIS, selectedMemberEmoji, em=> selectedMemberEmoji=em);
+  buildColorPicker(selectedMemberColor, c=> selectedMemberColor=c);
+  openModal('modalMember');
+}
+
+document.getElementById('deleteMemberBtn').addEventListener('click', ()=>{
+  if(editingMemberId) deleteMember(editingMemberId);
+});
+
+document.getElementById('saveMember').addEventListener('click', ()=>{
+  const name = document.getElementById('memberName').value.trim();
+  const type = document.getElementById('memberType').value;
+  if(!name){ showToast('Escribe un nombre'); return; }
+  if(editingMemberId){
+    const m = state.members.find(x=>x.id===editingMemberId);
+    Object.assign(m, { name, type, avatar: selectedMemberEmoji, color: selectedMemberColor });
+    showToast('Persona actualizada');
+  } else {
+    state.members.push({ id: uid(), name, type, avatar: selectedMemberEmoji, color: selectedMemberColor });
+    showToast('Persona añadida');
+  }
+  saveState();
+  closeModal('modalMember');
+  renderAll();
+});
+
+/* ================= NAV Y TABS ================= */
+document.querySelectorAll('nav.bottom button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('nav.bottom button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('section.view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+  });
+});
+
+document.querySelectorAll('.subtabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    currentTaskTab = btn.dataset.tab;
+    document.querySelectorAll('.subtabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTareas();
+  });
+});
+
+/* ================= EXPORTAR / IMPORTAR / RESET ================= */
+document.getElementById('btnExport').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `puntos_casa_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Copia exportada');
+});
+
+document.getElementById('btnImport').addEventListener('click', ()=> document.getElementById('fileImport').click());
+document.getElementById('fileImport').addEventListener('change', (ev)=>{
+  const file = ev.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(!data.members || !data.tasks) throw new Error('formato');
+      state = data;
+      saveState();
+      renderAll();
+      showToast('Datos importados');
+    }catch(e){
+      showToast('Archivo no válido');
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+});
+
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  if(!confirm('Esto borrará TODOS los datos (personas, tareas e historial). ¿Continuar?')) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  saveState();
+  renderAll();
+  showToast('Datos reiniciados');
+});
+
+/* ================= TOAST ================= */
+let toastTimeout;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(()=> t.classList.remove('show'), 1800);
+}
+
+/* ================= PANTALLA SIEMPRE ENCENDIDA (WAKE LOCK) ================= */
+let wakeLock = null;
+const WAKE_PREF_KEY = 'puntosCasa_wakeEnabled';
+
+function updateWakeBtn(active){
+  const btn = document.getElementById('wakeToggle');
+  if(!btn) return;
+  btn.classList.toggle('active', active);
+  btn.textContent = active ? '☀️' : '🌙';
+  btn.title = active ? 'Pantalla siempre encendida (toca para desactivar)' : 'Mantener pantalla encendida';
+}
+
+async function requestWakeLock(silent){
+  if(!('wakeLock' in navigator)){
+    if(!silent) showToast('Este navegador no permite mantener la pantalla encendida');
+    return;
+  }
+  try{
+    wakeLock = await navigator.wakeLock.request('screen');
+    localStorage.setItem(WAKE_PREF_KEY, '1');
+    updateWakeBtn(true);
+    wakeLock.addEventListener('release', ()=>{ updateWakeBtn(false); });
+  }catch(e){
+    if(!silent) showToast('No se pudo activar (¿tablet con batería baja?)');
+  }
+}
+
+function releaseWakeLockManual(){
+  if(wakeLock){ wakeLock.release(); wakeLock = null; }
+  localStorage.setItem(WAKE_PREF_KEY, '0');
+  updateWakeBtn(false);
+}
+
+document.getElementById('wakeToggle').addEventListener('click', ()=>{
+  if(wakeLock) releaseWakeLockManual();
+  else requestWakeLock(false);
+});
+
+// Si la pestaña vuelve a estar visible (se apagó la pantalla o se cambió de app), reactiva el wake lock si estaba activado
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible' && localStorage.getItem(WAKE_PREF_KEY) === '1' && !wakeLock){
+    requestWakeLock(true);
+  }
+});
+
+/* ================= CABECERA DINÁMICA ================= */
+function renderHeader(){
+  const now = new Date();
+  document.getElementById('weekdayLabel').textContent = now.toLocaleDateString('es-ES', { weekday:'long' }) + ',';
+  document.getElementById('fulldateLabel').textContent = now.toLocaleDateString('es-ES', { day:'numeric', month:'long', year:'numeric' });
+}
+
+/* ================= INIT ================= */
+renderHeader();
+renderAll();
+// Si la última vez estaba activado (o es la primera vez en una tablet fija), intenta activarlo solo
+if(localStorage.getItem(WAKE_PREF_KEY) !== '0'){
+  requestWakeLock(true);
+}
+</script>
+</body>
+</html>
