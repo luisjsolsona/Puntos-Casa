@@ -18,7 +18,7 @@ Pensada para sustituir la típica tabla de tareas en la nevera por algo interact
 - **Clasificación en la pantalla de Inicio** — barras comparativas de **Hoy**, **Esta semana** y **Este mes**, todas visibles a la vez, sin tener que cambiar de pestaña.
 - **Tareas top** — ranking de las 10 tareas más asignadas, con el número de veces registradas y quién lidera cada una.
 - **Actividad reciente** — últimas tareas completadas, con quién y a qué hora, en modo solo lectura.
-- **Historial completo protegido con contraseña** — dentro de "Gestor", un apartado con el histórico completo de puntos por persona y **todas** las entradas registradas, con opción de eliminar cualquiera. Requiere contraseña para entrar (ver [Configuración](#-configuración)).
+- **Historial completo protegido con contraseña** — dentro de "Gestor", un apartado con el histórico completo de puntos por persona y **todas** las entradas registradas, con opción de eliminar cualquiera. Requiere contraseña para entrar.
 - **Copia de seguridad** — exporta e importa todos los datos en un archivo `.json` desde la propia app.
 - **Diseño claro, colorido y con letra/iconos grandes** — pensado para usarse en un móvil, tablet familiar o pantalla táctil sin forzar la vista.
 - **Modo "tablet fija"** — sin zoom accidental, sin selección de texto ni menú al mantener pulsado, y un botón para evitar que la pantalla se apague sola (ver más abajo).
@@ -55,9 +55,17 @@ Compatibilidad: funciona en Chrome/Edge/Android con normalidad. En iPad, Safari 
 
 ## 📱 Capturas
 
-| Inicio — Clasificación | Tareas | Inicio — Tareas top | Gestor |
-|---|---|---|---|
-| ![Clasificación](capturas/captura-inicio-clasificacion.jpg) | ![Tareas](capturas/captura-tareas.jpg) | ![Tareas top](capturas/captura-inicio-top.jpg) | ![Gestor](capturas/captura-gestor.jpg) |
+**Inicio — Clasificación**
+![Clasificación](capturas/captura-inicio-clasificacion.jpg)
+
+**Tareas**
+![Tareas](capturas/captura-tareas.jpg)
+
+**Inicio — Tareas top**
+![Tareas top](capturas/captura-inicio-top.jpg)
+
+**Gestor**
+![Gestor](capturas/captura-gestor.jpg)
 
 ---
 
@@ -81,53 +89,6 @@ python3 -m http.server 8080
 3. La app quedará accesible en `https://<usuario>.github.io/<repo>/`.
 
 > ⚠️ Importante: los datos se guardan en el `localStorage` **del navegador que abre la app**, no en un servidor. Si varias personas acceden desde dispositivos distintos, cada uno tendrá su propia copia de los datos, no una compartida en tiempo real.
-
----
-
-## ⚙️ Configuración
-
-### Contraseña del historial
-El acceso al historial completo (con opción de borrar entradas) está protegido por una contraseña simple, pensada como una protección básica frente a toques accidentales de los más pequeños, **no como seguridad real**.
-
-Para cambiarla, edita esta línea dentro del `<script>` del HTML:
-
-```javascript
-const HISTORY_PASSWORD = '1234'; // Cámbiala aquí por la que prefieras
-```
-
-### Tareas y miembros iniciales
-La app incluye datos de ejemplo (3 miembros y ~30 tareas) para empezar a probarla enseguida. Puedes editarlos todos desde la propia interfaz, o modificar el objeto `DEFAULT_STATE` en el código si prefieres definir tus propios valores por defecto antes de publicarla para tu familia.
-
----
-
-## 🗂️ Estructura de datos
-
-Todo se guarda en un único objeto JSON bajo la clave `puntosCasa_v2` de `localStorage`:
-
-```json
-{
-  "members": [
-    { "id": "m1", "name": "Mamá", "type": "adulto", "avatar": "👩", "color": "#9b5de5" }
-  ],
-  "tasks": [
-    { "id": "t1", "name": "Hacer la cama", "points": 10, "type": "positive", "icon": "🛏️", "daily": true }
-  ],
-  "log": [
-    { "id": "id123", "taskId": "t1", "taskName": "Hacer la cama", "icon": "🛏️", "memberId": "m1", "points": 10, "ts": 1732600000000 }
-  ]
-}
-```
-
-Este mismo formato es el que se usa para exportar/importar copias de seguridad desde la app.
-
----
-
-## 🛠️ Stack técnico
-
-- HTML + CSS + JavaScript vainilla, sin frameworks ni dependencias externas.
-- Fuentes: [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (títulos) y [Nunito](https://fonts.google.com/specimen/Nunito) (texto), vía Google Fonts.
-- Persistencia: `localStorage` del navegador.
-- Sin build ni empaquetado: es un único archivo `.html` autocontenido.
 
 ---
 
